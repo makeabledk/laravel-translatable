@@ -81,15 +81,21 @@ class TranslatedBelongsTo extends BelongsTo
         $dictionary = [];
 
         foreach ($results as $result) {
-            $dictionary[$this->getModelKey($result, $owner)] = $result;
+            $key = $this->getModelKey($result, $owner);
+
+            if ($key !== null) {
+                $dictionary[$key] = $result;
+            }
         }
 
         // Once we have the dictionary constructed, we can loop through all the parents
         // and match back onto their children using these keys of the dictionary and
         // the primary key of the children to map them onto the correct instances.
         foreach ($models as $model) {
-            if (isset($dictionary[$model->{$foreign}])) {
-                $model->setRelation($relation, $dictionary[$model->{$foreign}]);
+            $key = $model->{$foreign};
+
+            if ($key !== null && isset($dictionary[$key])) {
+                $model->setRelation($relation, $dictionary[$key]);
             }
         }
 

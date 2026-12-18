@@ -33,6 +33,20 @@ class BelongsToTest extends TestCase
         $this->assertEquals($postMaster->id, $metaTranslation->post()->locale('da')->first()->id, 'Another locale may be set on the relation which changes the outcome');
     }
 
+    public function test_it_eager_loads_belongs_to_relations_when_some_foreign_keys_are_null()
+    {
+        $this->withoutDeprecationHandling();
+
+        $post = factory(Post::class)->create();
+        $metaWithPost = factory(PostMeta::class)->create(['post_id' => $post->id]);
+        $metaWithoutPost = factory(PostMeta::class)->create(['post_id' => null]);
+
+        $metas = PostMeta::with('post')->orderBy('id')->get()->keyBy('id');
+
+        $this->assertEquals($post->id, $metas[$metaWithPost->id]->post->id);
+        $this->assertNull($metas[$metaWithoutPost->id]->post);
+    }
+
     public function test_it_can_load_nested_translatable_belongs_to_relations()
     {
         factory(Post::class)
